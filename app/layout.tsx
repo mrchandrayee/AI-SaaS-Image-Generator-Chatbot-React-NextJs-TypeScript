@@ -29,27 +29,38 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const isClerkEnabled = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY && process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY !== 'your_clerk_publishable_key';
+
   return (
-    <ClerkProvider>
-      <html lang="en">
-        <body
-          className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+    <html lang="en">
+      <body
+        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+      >
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="system"
+          enableSystem
+          disableTransitionOnChange
         >
-          <ThemeProvider
-            attribute="class"
-            defaultTheme="system"
-            enableSystem
-            disableTransitionOnChange
-          >
+          {isClerkEnabled ? (
+            <ClerkProvider>
+              <ImageProvider>
+                <PaypalProvider>
+                  <TopNav />
+                  {children}
+                </PaypalProvider>
+              </ImageProvider>
+            </ClerkProvider>
+          ) : (
             <ImageProvider>
               <PaypalProvider>
                 <TopNav />
                 {children}
               </PaypalProvider>
             </ImageProvider>
-          </ThemeProvider>
-        </body>
-      </html>
-    </ClerkProvider>
+          )}
+        </ThemeProvider>
+      </body>
+    </html>
   );
 }

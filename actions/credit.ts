@@ -37,6 +37,13 @@ export const saveCreditToDb = async (amount: number, credits: number) => {
 };
 
 export const getUserCreditsFromDb = async () => {
+  const isClerkEnabled = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY && process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY !== 'your_clerk_publishable_key';
+
+  if (!isClerkEnabled) {
+    // Return dummy credits for demo
+    return { credits: 5, amount: 0 };
+  }
+
   try {
     await db();
     const user = await currentUser();
@@ -51,6 +58,13 @@ export const getUserCreditsFromDb = async () => {
 };
 
 export const checkCreditRecordDb = async () => {
+  const isClerkEnabled = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY && process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY !== 'your_clerk_publishable_key';
+
+  if (!isClerkEnabled) {
+    // Skip for demo
+    return;
+  }
+
   try {
     await db();
     const user = await currentUser();

@@ -32,15 +32,20 @@ export const ImageProvider = ({ children }: { children: React.ReactNode }) => {
   const [loading, setLoading] = React.useState(false);
   const [credits, setCredits] = React.useState(0);
 
-  const { isSignedIn } = useUser();
+  const isClerkEnabled = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY && process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY !== 'your_clerk_publishable_key';
+  const { isSignedIn } = isClerkEnabled ? useUser() : { isSignedIn: false };
   const router = useRouter();
 
   React.useEffect(() => {
-    getUserCredits();
+    if (isClerkEnabled) {
+      // getUserCredits();
+    }
   }, []);
 
   React.useEffect(() => {
-    checkCreditRecordDb();
+    if (isClerkEnabled) {
+      // checkCreditRecordDb();
+    }
   }, []);
 
   const getUserCredits = async () => {

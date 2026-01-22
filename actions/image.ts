@@ -20,12 +20,19 @@ cloudinary.config({
 });
 
 export async function generateImageAi(imagePrompt: string) {
-  // to redirect user to login if not signin in
-  auth().protect();
+  const isClerkEnabled = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY && process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY !== 'your_clerk_publishable_key';
 
-  const user = await currentUser();
-  const userEmail = user?.emailAddresses[0]?.emailAddress;
-  const userName = user?.fullName;
+  let userEmail = 'demo@example.com';
+  let userName = 'Demo User';
+
+  if (isClerkEnabled) {
+    // to redirect user to login if not signin in
+    auth().protect();
+
+    const user = await currentUser();
+    userEmail = user?.emailAddresses[0]?.emailAddress || userEmail;
+    userName = user?.fullName || userName;
+  }
 
   try {
     // connect to db

@@ -28,7 +28,8 @@ const IconWithText: React.FC<IconWithTextProps> = ({
 );
 
 export default async function TopNav() {
-  const user = await currentUser();
+  const isClerkEnabled = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY && process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY !== 'your_clerk_publishable_key';
+  const user = isClerkEnabled ? await currentUser() : null;
 
   return (
     <div className="flex items-center justify-center space-x-10 p-5 shadow">
@@ -69,16 +70,24 @@ export default async function TopNav() {
         )}
 
         <div className="flex flex-col items-center cursor-pointer">
-          <SignedOut>
-            <SignInButton>
-              <LogIn className="h-9 w-9 text-[#6a5acd] cursor-pointer" />
-            </SignInButton>
-          </SignedOut>
-          <SignedIn>
-            <div className="flex justify-center h-10 w-10">
-              <UserButton />
+          {isClerkEnabled ? (
+            <>
+              <SignedOut>
+                <SignInButton>
+                  <LogIn className="h-9 w-9 text-[#6a5acd] cursor-pointer" />
+                </SignInButton>
+              </SignedOut>
+              <SignedIn>
+                <div className="flex justify-center h-10 w-10">
+                  <UserButton />
+                </div>
+              </SignedIn>
+            </>
+          ) : (
+            <div className="h-9 w-9 bg-gray-300 rounded-full flex items-center justify-center">
+              <span className="text-xs">Demo</span>
             </div>
-          </SignedIn>
+          )}
           <span className="text-xs text-gray-500 mt-1 cursor-pointer">
             Account
           </span>
